@@ -1,16 +1,141 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { fetchFrenchFactors } from "./french";
+import { fetchFredSeries, FRED_SERIES_INFO } from "./fred";
+
+const CACHE_DURATION_MS = 12 * 60 * 60 * 1000;
+
+async function shouldRefetch(source: string): Promise<boolean> {
+  const log = await storage.getLatestFetchLog(source);
+  if (!log) return true;
+  if (log.status !== "success") return true;
+  return Date.now() - new Date(log.lastFetched).getTime() > CACHE_DURATION_MS;
+}
+
+async function ensureData() {
+  if (await shouldRefetch("Kenneth French")) {
+    try {
+      console.log("Fetching Kenneth French factor data...");
+      const rows = await fetchFrenchFactors();
+      if (rows.length > 0) {
+        await storage.clearFactorReturns("Kenneth French");
+        await storage.insertFactorReturns(rows);
+        await storage.insertDataFetchLog({
+          source: "Kenneth French",
+          status: "success",
+          recordCount: rows.length,
+        });
+        console.log(`Cached ${rows.length} Kenneth French factor returns`);
+      }
+    } catch (error: any) {
+      console.error("Kenneth French fetch error:", error);
+      await storage.insertDataFetchLog({
+        source: "Kenneth French",
+        status: "error",
+        errorMessage: error.message,
+      });
+    }
+  }
+
+  const fredApiKey = process.env.FRED_API_KEY;
+  if (fredApiKey && await shouldRefetch("FRED")) {
+    try {
+      console.log("Fetching FRED macro data...");
+      const rows = await fetchFredSeries(fredApiKey);
+      if (rows.length > 0) {
+        await storage.clearMacroData("FRED");
+        await storage.insertMacroData(rows);
+        await storage.insertDataFetchLog({
+          source: "FRED",
+          status: "success",
+          recordCount: rows.length,
+        });
+        console.log(`Cached ${rows.length} FRED macro data points`);
+      }
+    } catch (error: any) {
+      console.error("FRED fetch error:", error);
+      await storage.insertDataFetchLog({
+        source: "FRED",
+        status: "error",
+        errorMessage: error.message,
+      });
+    }
+  }
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  ensureData().catch(console.error);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/factors", async (req, res) => {
+    try {
+      const { factor, startDate, endDate } = req.query;
+      const data = await storage.getFactorReturns(
+        factor as string | undefined,
+        startDate as string | undefined,
+        endDate as string | undefined
+      );
+      res.json(data);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/macro", async (req, res) => {
+    try {
+      const { series, startDate, endDate } = req.query;
+      const data = await storage.getMacroData(
+        series as string | undefined,
+        startDate as string | undefined,
+        endDate as string | undefined
+      );
+      res.json(data);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/data-status", async (_req, res) => {
+    try {
+      const logs = await storage.getDataFetchLogs();
+      const statusMap: Record<string, any> = {};
+      for (const log of logs) {
+        if (!statusMap[log.source]) {
+          statusMap[log.source] = {
+            lastFetched: log.lastFetched,
+            status: log.status,
+            recordCount: log.recordCount,
+            errorMessage: log.errorMessage,
+          };
+        }
+      }
+      res.json(statusMap);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/refresh", async (_req, res) => {
+    try {
+      await storage.clearFactorReturns("Kenneth French");
+      await storage.clearMacroData("FRED");
+      await Promise.all([
+        storage.insertDataFetchLog({ source: "Kenneth French", status: "pending" }),
+        storage.insertDataFetchLog({ source: "FRED", status: "pending" }),
+      ]);
+      ensureData().catch(console.error);
+      res.json({ message: "Data refresh initiated" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/fred-series", (_req, res) => {
+    res.json(FRED_SERIES_INFO);
+  });
 
   return httpServer;
 }
