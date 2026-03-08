@@ -1,4 +1,8 @@
-import YahooFinance from "yahoo-finance2";
+import YahooFinanceModule from "yahoo-finance2";
+
+const YahooFinance = (typeof YahooFinanceModule === 'function'
+  ? YahooFinanceModule
+  : (YahooFinanceModule as any).default || YahooFinanceModule) as new () => any;
 
 const yahooFinance = new YahooFinance();
 

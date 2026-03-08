@@ -1,4 +1,8 @@
-import AdmZip from "adm-zip";
+import AdmZipModule from "adm-zip";
+
+const AdmZip = (typeof AdmZipModule === 'function'
+  ? AdmZipModule
+  : (AdmZipModule as any).default || AdmZipModule) as new (data: Buffer) => { getEntries(): Array<{ entryName: string; getData(): Buffer }>; };
 
 const FRENCH_BASE_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp";
 

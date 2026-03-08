@@ -1,5 +1,9 @@
 import express, { type Request, Response, NextFunction } from "express";
-import compression from "compression";
+import compressionModule from "compression";
+
+const compressionMiddleware = (typeof compressionModule === 'function'
+  ? compressionModule
+  : (compressionModule as any).default || compressionModule) as typeof compressionModule;
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -13,7 +17,7 @@ declare module "http" {
   }
 }
 
-app.use(compression());
+app.use(compressionMiddleware());
 
 app.use(
   express.json({
