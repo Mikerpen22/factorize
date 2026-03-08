@@ -64,6 +64,21 @@ async function ensureData() {
   }
 }
 
+let refreshInProgress = false;
+
+async function ensureDataFresh() {
+  if (refreshInProgress) return;
+  const needsFrench = await shouldRefetch("Kenneth French");
+  const needsFred = await shouldRefetch("FRED");
+  if (!needsFrench && !needsFred) return;
+  refreshInProgress = true;
+  try {
+    await ensureData();
+  } finally {
+    refreshInProgress = false;
+  }
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -72,6 +87,7 @@ export async function registerRoutes(
 
   app.get("/api/factors", async (req, res) => {
     try {
+      ensureDataFresh().catch(console.error);
       const { factor, startDate, endDate } = req.query;
       const data = await storage.getFactorReturns(
         factor as string | undefined,
@@ -86,6 +102,7 @@ export async function registerRoutes(
 
   app.get("/api/macro", async (req, res) => {
     try {
+      ensureDataFresh().catch(console.error);
       const { series, startDate, endDate } = req.query;
       const data = await storage.getMacroData(
         series as string | undefined,
