@@ -11,9 +11,12 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
   - **Kenneth French Data Library** — Fama-French 5 factors (MKT-RF, SMB, HML, RMW, CMA) + Momentum
   - **FRED API** — Macro indicators (VIX, credit spreads, term premium, CPI, Dollar Index, S&P 500, Treasury yields)
   - **Yahoo Finance** — 25 thematic ETF factors (semiconductors, SaaS, biotech, clean energy, sectors, commodities, etc.)
-- Data cached in PostgreSQL with 12-hour refresh cycle
+- Data cached in PostgreSQL with 4-hour refresh cycle
+- In-memory response cache (5-min TTL) avoids DB queries on every client poll
+- Gzip compression via `compression` middleware for all API responses
 - ZIP files from Kenneth French are parsed server-side using `adm-zip`
 - Yahoo Finance data via `yahoo-finance2` npm package (v3)
+- Database indexes on `factor_returns(date, factor_name)`, `factor_returns(source)`, `macro_data(date, series_name)`, `macro_data(source)`
 
 ### Frontend
 - React + TypeScript with Tailwind CSS dark theme
@@ -27,7 +30,7 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
 3. Cache duration: 4 hours — data auto-refreshes when stale
 4. Cold start (empty DB): API blocks until data is fully loaded, so first visitor always gets real data
 5. Warm cache: Background refresh triggered on API requests if cache is stale, serving existing data immediately
-6. Frontend refetches on window focus + every 60s, with stale indicator at 6 hours
+6. Frontend refetches on window focus + every 5min, stale indicator at 4.5 hours
 7. All statistical computations (regression, correlations, metrics) happen client-side
 
 ## Key Files
@@ -56,7 +59,7 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
 
 ## Educational Tooltips
 - `client/src/components/info-tooltip.tsx` — InfoTooltip (standalone icon) and InfoLabel (wraps children + icon) components
-- 60+ term glossary covering all financial/statistical terms and factor family descriptions
+- 85+ term glossary covering all financial/statistical terms and factor family descriptions
 - Integrated into all 5 views: Dashboard, Regression, Cross-Validation, Backtester, Factor Map
 - Dark theme styling matches Bloomberg Terminal aesthetic
 

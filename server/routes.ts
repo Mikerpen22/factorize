@@ -7,6 +7,22 @@ import { fetchThematicFactors, THEMATIC_ETFS } from "./yahoo";
 
 const CACHE_DURATION_MS = 4 * 60 * 60 * 1000;
 
+interface MemCache<T> {
+  data: T | null;
+  timestamp: number;
+}
+
+const factorCache: MemCache<any[]> = { data: null, timestamp: 0 };
+const macroCache: MemCache<any[]> = { data: null, timestamp: 0 };
+const MEM_CACHE_TTL = 5 * 60 * 1000;
+
+function invalidateMemCache() {
+  factorCache.data = null;
+  factorCache.timestamp = 0;
+  macroCache.data = null;
+  macroCache.timestamp = 0;
+}
+
 async function shouldRefetch(source: string): Promise<boolean> {
   const log = await storage.getLatestFetchLog(source);
   if (!log) return true;
@@ -105,7 +121,9 @@ async function ensureDataFresh() {
   const needsYahoo = await shouldRefetch("Yahoo Finance");
   if (!needsFrench && !needsFred && !needsYahoo) return;
   if (refreshInProgress) return refreshInProgress;
-  refreshInProgress = ensureData().finally(() => {
+  refreshInProgress = ensureData().then(() => {
+    invalidateMemCache();
+  }).finally(() => {
     refreshInProgress = null;
   });
   return refreshInProgress;
@@ -133,11 +151,19 @@ export async function registerRoutes(
         ensureDataFresh().catch(console.error);
       }
       const { factor, startDate, endDate } = req.query;
+      const hasFilters = factor || startDate || endDate;
+      if (!hasFilters && factorCache.data && (Date.now() - factorCache.timestamp < MEM_CACHE_TTL)) {
+        return res.json(factorCache.data);
+      }
       const data = await storage.getFactorReturns(
         factor as string | undefined,
         startDate as string | undefined,
         endDate as string | undefined
       );
+      if (!hasFilters) {
+        factorCache.data = data;
+        factorCache.timestamp = Date.now();
+      }
       res.json(data);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -153,11 +179,19 @@ export async function registerRoutes(
         ensureDataFresh().catch(console.error);
       }
       const { series, startDate, endDate } = req.query;
+      const hasFilters = series || startDate || endDate;
+      if (!hasFilters && macroCache.data && (Date.now() - macroCache.timestamp < MEM_CACHE_TTL)) {
+        return res.json(macroCache.data);
+      }
       const data = await storage.getMacroData(
         series as string | undefined,
         startDate as string | undefined,
         endDate as string | undefined
       );
+      if (!hasFilters) {
+        macroCache.data = data;
+        macroCache.timestamp = Date.now();
+      }
       res.json(data);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -194,6 +228,7 @@ export async function registerRoutes(
         storage.insertDataFetchLog({ source: "FRED", status: "pending" }),
         storage.insertDataFetchLog({ source: "Yahoo Finance", status: "pending" }),
       ]);
+      invalidateMemCache();
       ensureData().catch(console.error);
       res.json({ message: "Data refresh initiated" });
     } catch (error: any) {

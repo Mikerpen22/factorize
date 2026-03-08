@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback, memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FACTOR_META, computeCorrelationMatrix, computeRollingStats, filterNulls } from "@/lib/factorEngine";
@@ -27,7 +27,7 @@ interface Edge {
   thickness: number;
 }
 
-export function FactorMapView({ data, selectedFactors }: Props) {
+export const FactorMapView = memo(function FactorMapView({ data, selectedFactors }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 500 });
@@ -68,6 +68,14 @@ export function FactorMapView({ data, selectedFactors }: Props) {
   }, [factorsWithData, corrMatrix]);
 
   const [nodes, setNodes] = useState<Node[]>([]);
+  const nodesRef = useRef<Node[]>([]);
+  const simRunning = useRef(false);
+
+  const factorIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    factorsWithData.forEach((f, i) => map.set(f, i));
+    return map;
+  }, [factorsWithData]);
 
   useEffect(() => {
     const cx = dimensions.width / 2;
@@ -91,74 +99,87 @@ export function FactorMapView({ data, selectedFactors }: Props) {
       };
     });
 
+    nodesRef.current = initialNodes;
     setNodes(initialNodes);
   }, [factorsWithData, factorVolatilities, dimensions]);
 
   useEffect(() => {
-    if (nodes.length === 0) return;
+    if (nodesRef.current.length === 0) return;
+    if (simRunning.current) return;
+    simRunning.current = true;
 
     let animationId: number;
     let frameCount = 0;
-    const maxFrames = 200;
+    const maxFrames = 120;
+    const renderInterval = 3;
 
     const simulate = () => {
-      if (frameCount >= maxFrames) return;
+      if (frameCount >= maxFrames) {
+        setNodes([...nodesRef.current.map(n => ({ ...n }))]);
+        simRunning.current = false;
+        return;
+      }
       frameCount++;
 
-      setNodes(prevNodes => {
-        const newNodes = prevNodes.map(n => ({ ...n }));
-        const cx = dimensions.width / 2;
-        const cy = dimensions.height / 2;
+      const ns = nodesRef.current;
+      const cx = dimensions.width / 2;
+      const cy = dimensions.height / 2;
+      const len = ns.length;
 
-        for (let i = 0; i < newNodes.length; i++) {
-          let fx = 0, fy = 0;
+      for (let i = 0; i < len; i++) {
+        let fx = 0, fy = 0;
 
-          for (let j = 0; j < newNodes.length; j++) {
-            if (i === j) continue;
-            const dx = newNodes[j].x - newNodes[i].x;
-            const dy = newNodes[j].y - newNodes[i].y;
-            const dist = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
+        for (let j = 0; j < len; j++) {
+          if (i === j) continue;
+          const dx = ns[j].x - ns[i].x;
+          const dy = ns[j].y - ns[i].y;
+          const distSq = Math.max(dx * dx + dy * dy, 1);
+          const dist = Math.sqrt(distSq);
 
-            const repulsion = -5000 / (dist * dist);
-            fx += (dx / dist) * repulsion;
-            fy += (dy / dist) * repulsion;
+          const repulsion = -5000 / distSq;
+          const invDist = 1 / dist;
+          fx += dx * invDist * repulsion;
+          fy += dy * invDist * repulsion;
 
-            const fi = factorsWithData.indexOf(newNodes[i].id);
-            const fj = factorsWithData.indexOf(newNodes[j].id);
-            if (fi >= 0 && fj >= 0) {
-              const corr = corrMatrix[fi][fj];
-              const spring = Math.abs(corr) * 0.05;
-              const targetDist = (1 - Math.abs(corr)) * 200 + 80;
-              const springForce = (dist - targetDist) * spring;
-              fx += (dx / dist) * springForce;
-              fy += (dy / dist) * springForce;
-            }
+          const fi = factorIndexMap.get(ns[i].id);
+          const fj = factorIndexMap.get(ns[j].id);
+          if (fi !== undefined && fj !== undefined) {
+            const corr = corrMatrix[fi][fj];
+            const absCorr = Math.abs(corr);
+            const spring = absCorr * 0.05;
+            const targetDist = (1 - absCorr) * 200 + 80;
+            const springForce = (dist - targetDist) * spring;
+            fx += dx * invDist * springForce;
+            fy += dy * invDist * springForce;
           }
-
-          const centerDx = cx - newNodes[i].x;
-          const centerDy = cy - newNodes[i].y;
-          fx += centerDx * 0.001;
-          fy += centerDy * 0.001;
-
-          const damping = 0.85;
-          newNodes[i].vx = (newNodes[i].vx + fx * 0.01) * damping;
-          newNodes[i].vy = (newNodes[i].vy + fy * 0.01) * damping;
-          newNodes[i].x += newNodes[i].vx;
-          newNodes[i].y += newNodes[i].vy;
-
-          newNodes[i].x = Math.max(newNodes[i].radius + 10, Math.min(dimensions.width - newNodes[i].radius - 10, newNodes[i].x));
-          newNodes[i].y = Math.max(newNodes[i].radius + 10, Math.min(dimensions.height - newNodes[i].radius - 10, newNodes[i].y));
         }
 
-        return newNodes;
-      });
+        fx += (cx - ns[i].x) * 0.001;
+        fy += (cy - ns[i].y) * 0.001;
+
+        const damping = 0.85;
+        ns[i].vx = (ns[i].vx + fx * 0.01) * damping;
+        ns[i].vy = (ns[i].vy + fy * 0.01) * damping;
+        ns[i].x += ns[i].vx;
+        ns[i].y += ns[i].vy;
+
+        ns[i].x = Math.max(ns[i].radius + 10, Math.min(dimensions.width - ns[i].radius - 10, ns[i].x));
+        ns[i].y = Math.max(ns[i].radius + 10, Math.min(dimensions.height - ns[i].radius - 10, ns[i].y));
+      }
+
+      if (frameCount % renderInterval === 0 || frameCount === maxFrames) {
+        setNodes([...ns.map(n => ({ ...n }))]);
+      }
 
       animationId = requestAnimationFrame(simulate);
     };
 
     animationId = requestAnimationFrame(simulate);
-    return () => cancelAnimationFrame(animationId);
-  }, [nodes.length, factorsWithData, corrMatrix, dimensions]);
+    return () => {
+      cancelAnimationFrame(animationId);
+      simRunning.current = false;
+    };
+  }, [nodesRef.current.length, factorIndexMap, corrMatrix, dimensions]);
 
   const selectedNodeInfo = useMemo(() => {
     if (!selectedNode || !data.matrix[selectedNode]) return null;
@@ -478,4 +499,4 @@ export function FactorMapView({ data, selectedFactors }: Props) {
     </div>
     </>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ interface Props {
   selectedFactors: string[];
 }
 
-export function BacktesterView({ data, macroData, selectedFactors }: Props) {
+export const BacktesterView = memo(function BacktesterView({ data, macroData, selectedFactors }: Props) {
   const [rebalanceFreq, setRebalanceFreq] = useState("monthly");
   const [txCostBps, setTxCostBps] = useState(10);
   const [selectedFactor, setSelectedFactor] = useState(selectedFactors[0] || "MKT_RF");
@@ -380,4 +380,4 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
       </Card>
     </div>
   );
-}
+});

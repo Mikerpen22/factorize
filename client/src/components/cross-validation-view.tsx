@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -33,7 +33,7 @@ function formatAge(lastFetched: string): string {
   return `${days}d ago`;
 }
 
-export function CrossValidationView({ data, macroData, dataStatus, selectedFactors }: Props) {
+export const CrossValidationView = memo(function CrossValidationView({ data, macroData, dataStatus, selectedFactors }: Props) {
   const correlationMatrix = useMemo(() => {
     const factors = selectedFactors.filter(f => data.matrix[f]);
     return {
@@ -364,4 +364,4 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
       )}
     </div>
   );
-}
+});

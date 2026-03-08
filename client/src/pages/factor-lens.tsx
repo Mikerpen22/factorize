@@ -64,23 +64,23 @@ export default function FactorLensPage() {
 
   const { data: factorData, isLoading: factorsLoading } = useQuery<FactorReturnRow[]>({
     queryKey: ["/api/factors"],
-    refetchInterval: 60000,
+    refetchInterval: 5 * 60 * 1000,
     refetchOnWindowFocus: true,
-    staleTime: 2 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
   });
 
   const { data: macroData, isLoading: macroLoading } = useQuery<MacroDataRow[]>({
     queryKey: ["/api/macro"],
-    refetchInterval: 60000,
+    refetchInterval: 5 * 60 * 1000,
     refetchOnWindowFocus: true,
-    staleTime: 2 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
   });
 
   const { data: dataStatus } = useQuery<Record<string, any>>({
     queryKey: ["/api/data-status"],
-    refetchInterval: 30000,
+    refetchInterval: 2 * 60 * 1000,
     refetchOnWindowFocus: true,
-    staleTime: 30 * 1000,
+    staleTime: 60 * 1000,
   });
 
   const refreshMutation = useMutation({

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -19,7 +19,7 @@ interface Props {
   portfolio: PortfolioHolding[];
 }
 
-export function RegressionView({ data, selectedFactors, rollingWindow, confidenceLevel }: Props) {
+export const RegressionView = memo(function RegressionView({ data, selectedFactors, rollingWindow, confidenceLevel }: Props) {
   const dependentVariable = useMemo(() => {
     if (!data.matrix["MKT_RF"]) return [];
     return filterNulls(data.matrix["MKT_RF"]);
@@ -313,4 +313,4 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
       </Card>
     </div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -31,7 +31,7 @@ function getHeatmapColor(zScore: number): string {
   return HEATMAP_COLORS[idx];
 }
 
-export function FactorDashboard({ data, macroData, selectedFactors, portfolio }: Props) {
+export const FactorDashboard = memo(function FactorDashboard({ data, macroData, selectedFactors, portfolio }: Props) {
   const waterfallData = useMemo(() => {
     if (data.dates.length === 0) return [];
 
@@ -377,4 +377,4 @@ export function FactorDashboard({ data, macroData, selectedFactors, portfolio }:
       </Card>
     </div>
   );
-}
+});

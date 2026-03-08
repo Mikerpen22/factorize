@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, real, date, timestamp, integer, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, real, date, timestamp, integer, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -15,7 +15,10 @@ export const factorReturns = pgTable("factor_returns", {
   factorName: text("factor_name").notNull(),
   returnValue: real("return_value").notNull(),
   source: text("source").notNull(),
-});
+}, (table) => [
+  index("idx_factor_returns_date_factor").on(table.date, table.factorName),
+  index("idx_factor_returns_source").on(table.source),
+]);
 
 export const macroData = pgTable("macro_data", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -23,7 +26,10 @@ export const macroData = pgTable("macro_data", {
   seriesName: text("series_name").notNull(),
   value: real("value"),
   source: text("source").notNull().default("FRED"),
-});
+}, (table) => [
+  index("idx_macro_data_date_series").on(table.date, table.seriesName),
+  index("idx_macro_data_source").on(table.source),
+]);
 
 export const dataFetchLog = pgTable("data_fetch_log", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
