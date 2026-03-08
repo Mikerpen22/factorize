@@ -1,5 +1,6 @@
-import { Info } from "lucide-react";
+import { Info, Lightbulb, BookOpen } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useState } from "react";
 
 interface InfoTooltipProps {
   term: string;
@@ -65,8 +66,6 @@ const GLOSSARY: Record<string, string> = {
   "Pairwise Correlations": "The correlation coefficient between every pair of factors, ranked by strength. Shows which factor pairs overlap most and which are most independent.",
   "Macro Indicators": "Economic data from the Federal Reserve (FRED) that provides context for factor behavior — including volatility (VIX), interest rates, inflation, and market levels.",
   "Observations": "The total number of monthly data points used in the calculation. More observations provide more statistically reliable and stable estimates.",
-  "Rolling t-Statistics": "How statistically significant each factor loading has been over time. Lines crossing the ±1.96 threshold indicate the factor was significant at that point.",
-  "Factor Loading Trajectories": "How each factor's regression coefficient has evolved over time using a rolling window. Shifting loadings indicate changing factor exposures.",
   "Factor Return Statistics": "Summary statistics for each Fama-French factor, showing average returns, volatility, confidence intervals, and data coverage.",
   "Thematic Factors": "Industry and thematic ETF return series sourced from Yahoo Finance. These use real ETF monthly returns as factor proxies — the same approach used by quant Twitter/FinTwit.",
   "Technology": "Tech-focused thematic factors: semiconductors (SMH), software/SaaS (IGV), Nasdaq 100 (QQQ), disruptive innovation (ARKK), robotics & AI (BOTZ).",
@@ -76,6 +75,29 @@ const GLOSSARY: Record<string, string> = {
   "Commodities": "Commodity-linked factors: energy (XLE), gold miners (GDX), silver (SLV). Provide inflation hedging and real asset exposure.",
   "Alternatives": "Alternative asset class proxies: real estate/REITs (VNQ) and bitcoin strategy (BITO).",
   "International": "International/EM factors: broad emerging markets (EEM) and China internet (KWEB).",
+  "Last Month Return": "The factor's return for the most recent calendar month in the dataset. Positive (green) means the factor gained value; negative (red) means it lost.",
+  "All Factor Comparison": "Overlays cumulative return curves for all selected factors on one chart. Useful for comparing long-term performance and identifying which factors have led or lagged.",
+  "Start Date": "The earliest date with available data for this factor. Fama-French factors go back to 1963; thematic ETFs typically start in the 2000s or later.",
+  "End Date": "The most recent date with available data for this factor. Data is refreshed every 4 hours from live sources.",
+  "Top Correlations": "The factors most correlated (moving together) with the selected factor. High positive correlation means overlapping exposure; negative means natural hedges.",
+  "Regime": "A market environment classification based on VIX levels. Low VIX (< 15) = calm/complacent markets. Medium (15-25) = normal. High (> 25) = stressed/fearful markets.",
+  "Latest Value": "The most recent data point for this macro indicator from the Federal Reserve. Values update as new economic data is released.",
+  "Fama-French Factors": "The academic risk factors from Eugene Fama and Kenneth French's research. Market (MKT-RF), Size (SMB), Value (HML), Profitability (RMW), Investment (CMA), and Momentum (MOM) — the building blocks of modern factor investing.",
+  "MKT-RF": "Market Risk Premium — the return of the broad stock market minus the risk-free rate (T-bills). The most fundamental factor: compensation for bearing equity risk.",
+  "SMB": "Small Minus Big — the return spread between small-cap and large-cap stocks. Captures the 'size premium': historically, smaller companies have earned higher returns.",
+  "HML": "High Minus Low — the return spread between high book-to-market (value) and low book-to-market (growth) stocks. The classic 'value premium.'",
+  "RMW": "Robust Minus Weak — the return spread between firms with high vs. low operating profitability. More profitable firms tend to earn higher returns.",
+  "CMA": "Conservative Minus Aggressive — the return spread between firms that invest conservatively vs. aggressively. Conservative investors (low capex) tend to outperform.",
+  "MOM": "Momentum — the return spread between recent winners and recent losers. Stocks that have gone up tend to keep going up (in the short term), and vice versa.",
+  "Factor Model": "A statistical framework that explains asset returns as a combination of systematic risk factors. Helps distinguish between market-driven returns and true alpha.",
+  "Rebalancing": "The periodic adjustment of factor weights back to target allocations. More frequent rebalancing captures factor signals faster but incurs higher transaction costs.",
+  "Long-Short Factor": "A factor constructed by going long (buying) one group of stocks and shorting (selling) another. Fama-French factors are long-short; thematic ETFs are long-only.",
+  "Residual Return": "The portion of returns not explained by factor exposures — also known as the idiosyncratic or specific return. Large residuals suggest missing factors or alpha.",
+  "Tracking Error": "The standard deviation of residual returns. Measures how closely a portfolio follows its factor model. Lower tracking error = better factor replication.",
+  "Overfitting": "When a model fits noise rather than signal — typically from using too many factors relative to the data available. Adjusted R² helps detect this.",
+  "Risk Premium": "The extra return investors earn for bearing a specific risk. Each factor represents a different risk premium — e.g., the value premium compensates for distress risk.",
+  "Beta": "A factor's sensitivity to market movements. Beta of 1.0 = moves with the market. Above 1.0 = more volatile than the market. Below 1.0 = less volatile.",
+  "Window Size": "The number of months used in rolling calculations. Larger windows are smoother but slower to react; smaller windows are noisier but capture regime changes faster.",
 };
 
 export function InfoTooltip({ term, side = "top", className = "" }: InfoTooltipProps) {
@@ -129,5 +151,52 @@ export function InfoLabel({ term, children, side = "top", className = "" }: Info
         </Tooltip>
       )}
     </span>
+  );
+}
+
+interface EducationalHintProps {
+  icon?: "lightbulb" | "book";
+  children: React.ReactNode;
+  className?: string;
+  dismissible?: boolean;
+  storageKey?: string;
+}
+
+export function EducationalHint({ icon = "lightbulb", children, className = "", dismissible = true, storageKey }: EducationalHintProps) {
+  const [dismissed, setDismissed] = useState(() => {
+    if (!dismissible || !storageKey) return false;
+    try { return localStorage.getItem(`hint-${storageKey}`) === "1"; } catch { return false; }
+  });
+
+  if (dismissed) return null;
+
+  const handleDismiss = () => {
+    setDismissed(true);
+    if (storageKey) {
+      try { localStorage.setItem(`hint-${storageKey}`, "1"); } catch {}
+    }
+  };
+
+  const Icon = icon === "book" ? BookOpen : Lightbulb;
+
+  return (
+    <div
+      className={`flex items-start gap-2.5 px-3 py-2.5 rounded-md border text-[11px] leading-relaxed
+        bg-blue-500/5 border-blue-500/15 text-blue-200/80 ${className}`}
+      data-testid={storageKey ? `hint-${storageKey}` : "educational-hint"}
+    >
+      <Icon className="w-3.5 h-3.5 text-blue-400/70 mt-0.5 flex-shrink-0" />
+      <div className="flex-1 min-w-0">{children}</div>
+      {dismissible && (
+        <button
+          onClick={handleDismiss}
+          className="text-blue-400/40 hover:text-blue-400/80 text-[10px] flex-shrink-0 mt-0.5 transition-colors"
+          data-testid={storageKey ? `dismiss-hint-${storageKey}` : "dismiss-hint"}
+          aria-label="Dismiss hint"
+        >
+          &times;
+        </button>
+      )}
+    </div>
   );
 }

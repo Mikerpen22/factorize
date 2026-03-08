@@ -13,7 +13,7 @@ import {
   computePortfolioMetrics, computeCumulativeReturns, computeRollingStats,
   getVIXRegime, filterNulls,
 } from "@/lib/factorEngine";
-import { InfoLabel } from "@/components/info-tooltip";
+import { InfoLabel, EducationalHint } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -141,6 +141,9 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
 
   return (
     <div className="space-y-4">
+      <EducationalHint storageKey="backtest-intro" icon="lightbulb">
+        The backtester simulates <strong>investing in a single factor</strong> over its full history. Pick a factor, set rebalancing frequency and transaction costs, then see the cumulative return, drawdowns, and how the factor behaves in different VIX regimes (calm, normal, and stressed markets). Compare all factors at the bottom.
+      </EducationalHint>
       <Card className="bg-card" data-testid="panel-backtest-config">
         <CardContent className="p-3">
           <div className="flex items-center gap-4 flex-wrap">
@@ -304,11 +307,11 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
             <table className="w-full text-[11px]">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="text-left py-2 text-muted-foreground font-medium">Regime</th>
-                  <th className="text-right py-2 text-muted-foreground font-medium">Ann. Return</th>
-                  <th className="text-right py-2 text-muted-foreground font-medium">Ann. Vol</th>
-                  <th className="text-right py-2 text-muted-foreground font-medium">Sharpe</th>
-                  <th className="text-right py-2 text-muted-foreground font-medium">Obs.</th>
+                  <th className="text-left py-2 text-muted-foreground font-medium"><InfoLabel term="Regime" side="bottom"><span>Regime</span></InfoLabel></th>
+                  <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Ann. Return" side="bottom"><span>Ann. Return</span></InfoLabel></th>
+                  <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Ann. Volatility" side="bottom"><span>Ann. Vol</span></InfoLabel></th>
+                  <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Sharpe Ratio" side="bottom"><span>Sharpe</span></InfoLabel></th>
+                  <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Observations" side="bottom"><span>Obs.</span></InfoLabel></th>
                 </tr>
               </thead>
               <tbody>
@@ -340,7 +343,7 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
       <Card className="bg-card" data-testid="chart-multi-factor-backtest">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-            <span>All Factor Cumulative Returns Comparison</span>
+            <InfoLabel term="All Factor Comparison"><span>All Factor Cumulative Returns Comparison</span></InfoLabel>
             <Badge variant="secondary" className="text-[10px] font-mono-nums">{data.dates.length} months</Badge>
           </CardTitle>
         </CardHeader>

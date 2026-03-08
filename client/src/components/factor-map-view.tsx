@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FACTOR_META, computeCorrelationMatrix, computeRollingStats, filterNulls } from "@/lib/factorEngine";
-import { InfoLabel } from "@/components/info-tooltip";
+import { InfoLabel, EducationalHint } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -239,7 +239,11 @@ export function FactorMapView({ data, selectedFactors }: Props) {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-full">
+    <>
+      <EducationalHint storageKey="factormap-intro" icon="book" className="mb-4">
+        This network graph visualizes <strong>factor relationships</strong>. Distance between nodes represents correlation — closer nodes move more similarly. Node size reflects volatility. Click any node to see its stats and top correlations. The diversification score on the right measures how independent your selected factors are (higher = better diversification).
+      </EducationalHint>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-full">
       <div className="lg:col-span-2 space-y-4">
         <Card className="bg-card" data-testid="chart-factor-map">
           <CardHeader className="pb-2 pt-3 px-4">
@@ -399,23 +403,23 @@ export function FactorMapView({ data, selectedFactors }: Props) {
 
               <div className="grid grid-cols-3 gap-2 text-[10px]">
                 <div>
-                  <div className="text-muted-foreground">Ann. Ret</div>
+                  <InfoLabel term="Ann. Return" side="right"><span className="text-muted-foreground">Ann. Ret</span></InfoLabel>
                   <div className={`font-mono-nums font-medium ${selectedNodeInfo.annReturn >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                     {selectedNodeInfo.annReturn.toFixed(1)}%
                   </div>
                 </div>
                 <div>
-                  <div className="text-muted-foreground">Ann. Vol</div>
+                  <InfoLabel term="Ann. Volatility" side="right"><span className="text-muted-foreground">Ann. Vol</span></InfoLabel>
                   <div className="font-mono-nums font-medium text-foreground">{selectedNodeInfo.annVol.toFixed(1)}%</div>
                 </div>
                 <div>
-                  <div className="text-muted-foreground">Sharpe</div>
+                  <InfoLabel term="Sharpe" side="right"><span className="text-muted-foreground">Sharpe</span></InfoLabel>
                   <div className="font-mono-nums font-medium text-foreground">{selectedNodeInfo.sharpe.toFixed(2)}</div>
                 </div>
               </div>
 
               <div>
-                <div className="text-[10px] text-muted-foreground font-medium mb-1">Top Correlations</div>
+                <InfoLabel term="Top Correlations" side="right"><span className="text-[10px] text-muted-foreground font-medium mb-1">Top Correlations</span></InfoLabel>
                 {selectedNodeInfo.correlations.map(c => (
                   <div key={c.factor} className="flex items-center gap-2 py-0.5 text-[10px]">
                     <div className="w-2 h-2 rounded-full" style={{ backgroundColor: FACTOR_META[c.factor]?.color || "#666" }} />
@@ -472,5 +476,6 @@ export function FactorMapView({ data, selectedFactors }: Props) {
         </Card>
       </div>
     </div>
+    </>
   );
 }

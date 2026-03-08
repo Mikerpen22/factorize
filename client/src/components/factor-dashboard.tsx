@@ -9,7 +9,7 @@ import {
 import {
   FACTOR_META, type PortfolioHolding, computeRollingStats, filterNulls,
 } from "@/lib/factorEngine";
-import { InfoTooltip, InfoLabel } from "@/components/info-tooltip";
+import { InfoTooltip, InfoLabel, EducationalHint } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -150,6 +150,9 @@ export function FactorDashboard({ data, macroData, selectedFactors, portfolio }:
 
   return (
     <div className="space-y-4">
+      <EducationalHint storageKey="dashboard-intro" icon="lightbulb">
+        Each card below represents a <strong>risk factor</strong> — a systematic driver of returns. Green numbers mean the factor gained value; red means it lost. Hover over any <span className="text-blue-400">&#9432;</span> icon for a definition. Use the sidebar to add thematic ETF factors like semiconductors (SMH) or clean energy (TAN).
+      </EducationalHint>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
         {factorSummary.map(fs => (
           <Card key={fs.factor} className="bg-card" data-testid={`card-factor-${fs.factor}`}>
@@ -161,7 +164,7 @@ export function FactorDashboard({ data, macroData, selectedFactors, portfolio }:
               <div className="font-mono-nums text-lg font-semibold" style={{ color: fs.lastMonth >= 0 ? "#10B981" : "#EF4444" }}>
                 {fs.lastMonth >= 0 ? "+" : ""}{fs.lastMonth.toFixed(2)}%
               </div>
-              <div className="text-[10px] text-muted-foreground mt-1">Last month</div>
+              <div className="text-[10px] text-muted-foreground mt-1"><InfoLabel term="Last Month Return" side="bottom"><span>Last month</span></InfoLabel></div>
               <div className="grid grid-cols-2 gap-x-2 mt-2 text-[10px]">
                 <div className="flex items-center gap-0.5">
                   <InfoLabel term="Ann. Ret" side="bottom"><span className="text-muted-foreground">Ann. Ret:</span></InfoLabel>

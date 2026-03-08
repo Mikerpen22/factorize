@@ -9,7 +9,7 @@ import {
   FACTOR_META, type PortfolioHolding,
   olsRegression, computeRollingRegression, filterNulls,
 } from "@/lib/factorEngine";
-import { InfoLabel } from "@/components/info-tooltip";
+import { InfoLabel, EducationalHint } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -94,6 +94,9 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
 
   return (
     <div className="space-y-4">
+      <EducationalHint storageKey="regression-intro" icon="book">
+        This view runs an <strong>OLS regression</strong> — a statistical model that explains MKT-RF returns using the other selected factors as independent variables. R² tells you how much of the variation is explained. Alpha is the return left over after accounting for factor exposures. The rolling charts below show how these relationships evolve over time.
+      </EducationalHint>
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">
         <Card className="bg-card" data-testid="stat-r2">
           <CardContent className="p-3">

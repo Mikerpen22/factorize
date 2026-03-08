@@ -8,7 +8,7 @@ import {
   Tooltip as RechartsTooltip, Cell,
 } from "recharts";
 import { FACTOR_META, MACRO_META, computeCorrelationMatrix, filterNulls } from "@/lib/factorEngine";
-import { InfoLabel } from "@/components/info-tooltip";
+import { InfoLabel, EducationalHint } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -122,6 +122,9 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
 
   return (
     <div className="space-y-4">
+      <EducationalHint storageKey="crossval-intro" icon="lightbulb">
+        Cross-validation checks whether your factor data is <strong>trustworthy</strong>. Data Source Status shows if feeds are live. The confidence scores rate statistical reliability based on sample size and recency. The correlation matrix reveals which factors move together — low correlations mean better diversification.
+      </EducationalHint>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="bg-card lg:col-span-2" data-testid="panel-data-freshness">
           <CardHeader className="pb-2 pt-3 px-4">
@@ -191,7 +194,7 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
       <Card className="bg-card" data-testid="table-factor-stats">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-            <span>Factor Return Statistics — Kenneth French Data Library</span>
+            <InfoLabel term="Factor Return Statistics"><span>Factor Return Statistics — Kenneth French Data Library</span></InfoLabel>
             <Badge variant="secondary" className="text-[10px]">Primary Source</Badge>
           </CardTitle>
         </CardHeader>
@@ -205,9 +208,9 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
                 <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="95% CI Lower" side="bottom"><span>95% CI Lower</span></InfoLabel></th>
                 <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="95% CI Upper" side="bottom"><span>95% CI Upper</span></InfoLabel></th>
                 <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="N" side="bottom"><span>N</span></InfoLabel></th>
-                <th className="text-right py-2 text-muted-foreground font-medium">Start</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">End</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">Confidence</th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Start Date" side="bottom"><span>Start</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="End Date" side="bottom"><span>End</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Confidence Score" side="bottom"><span>Confidence</span></InfoLabel></th>
               </tr>
             </thead>
             <tbody>
