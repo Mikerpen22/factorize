@@ -1,0 +1,191 @@
+You are a senior full-stack engineer and quantitative finance specialist. Build a **hedge fund-grade factor analysis web application** as a single-file React + TypeScript artifact using Tailwind CSS, Recharts, and shadcn/ui components.
+
+---
+
+## APPLICATION OVERVIEW
+
+Name: FactorLens — Institutional Factor Analysis Platform
+Purpose: Allow sophisticated investors (portfolio managers, analysts, quant researchers) to decompose portfolio returns by factor exposure, cross-validate signal quality across multiple data sources, and navigate findings intuitively.
+
+---
+
+## ARCHITECTURE & DATA LAYER
+
+### Factor Model Framework
+Implement the following factor families:
+
+**Fama-French Extended (FF5 + Momentum + Quality)**
+- Market Beta (MKT-RF)
+- Size (SMB — Small Minus Big)
+- Value (HML — High Minus Low B/P)
+- Profitability (RMW — Robust Minus Weak)
+- Investment (CMA — Conservative Minus Aggressive)
+- Momentum (MOM / UMD — Up Minus Down, 12-1 month)
+- Quality (QMJ — Quality Minus Junk, Asness/AQR framework)
+
+**Macro Factors**
+- Credit Spread (HY-IG spread changes)
+- Term Premium (10Y-2Y spread)
+- Inflation Surprise (CPI vs. consensus)
+- Dollar Index (DXY momentum)
+- Volatility Regime (VIX level buckets: <15, 15-25, >25)
+
+**Technical / Alternative**
+- Short-Term Reversal (1-month)
+- Low Volatility Anomaly (BAB — Betting Against Beta)
+- Earnings Quality (accruals-based)
+- Idiosyncratic Volatility
+
+### Data Source Architecture
+Simulate a multi-source data ingestion layer with cross-validation UI:
+
+const DATA_SOURCES = {
+  primary: "Kenneth French Data Library (daily, monthly)",
+  secondary: "AQR Capital Factor Library",
+  tertiary: "MSCI Barra Risk Model (simulated)",
+  macro: "FRED API (Federal Reserve Economic Data)",
+  crossValidation: "Bloomberg Factor Returns (simulated benchmark)"
+}
+
+For each factor, show:
+- Source agreement score (0–100%) across 2+ sources
+- Last verified timestamp
+- Confidence band (±1σ around factor return)
+- Data staleness warning (>24h = amber, >48h = red)
+
+---
+
+## UI / UX REQUIREMENTS
+
+### Visual Design
+- Theme: Dark mode by default — deep charcoal (#0F1117) background, electric blue (#3B82F6) primary accent, amber (#F59E0B) for warnings, green (#10B981) for positive attribution
+- Typography: Use JetBrains Mono for numbers/tickers, Inter for body (import from Google Fonts)
+- Style: Bloomberg Terminal meets Palantir Gotham — dense, data-rich, professional. NOT minimalist or consumer-grade.
+- Grid: 12-column CSS Grid layout with sticky top nav and collapsible left sidebar
+
+### Navigation Structure — 5 Views
+
+**View 1: Factor Dashboard (default landing)**
+- Top bar: Portfolio input (paste tickers + weights, or use preset: "AAPL 20%, MSFT 20%, GOOGL 15%, AMZN 15%, META 10%, NVDA 20%")
+- Factor Exposure Heatmap: X-axis = time (rolling 12-month windows), Y-axis = factors, color = standardized z-score exposure (-3 to +3)
+- Live Factor Return Waterfall Chart: Current month attribution bar chart showing which factors contributed/detracted (use Recharts BarChart with positive/negative coloring)
+- Active Risk Decomposition Donut: % of total portfolio variance explained by each factor family
+
+**View 2: Time-Series Regression**
+- Rolling OLS regression with configurable window (12M, 24M, 36M, 60M slider)
+- R² evolution line chart over time
+- Factor loading trajectories for each selected factor (multi-line Recharts LineChart)
+- Confidence interval bands (shaded area)
+- Residual Analysis Panel: Alpha (annualized), t-stat, p-value, Information Ratio
+- Highlight statistically significant loadings (p < 0.05) in green; insignificant in grey
+
+**View 3: Cross-Validation Engine**
+- Side-by-side comparison table: Factor returns from Source A vs. Source B vs. Source C for the same period
+- Correlation matrix between sources (flag anything < 0.90 in red)
+- Divergence Alert Panel: Automatically surfaces any factor where sources disagree by >2σ
+- Data freshness dashboard: Last update time per source per factor (traffic light: green/amber/red)
+- Audit Trail toggle: Shows methodology differences between sources
+
+**View 4: Factor Backtester**
+- Long/Short factor portfolio simulator
+- Configurable: Start date, end date, rebalance frequency (monthly/quarterly), transaction costs (bps)
+- Output metrics grid: Annualized Return, Volatility, Sharpe, Sortino, Calmar, Max Drawdown + Duration, Skewness, Kurtosis, VaR(95%), CVaR(95%)
+- Rolling 12M Sharpe chart
+- Regime Analysis: Slice performance by VIX regime, rate environment (rising/falling), recession periods (NBER shading)
+
+**View 5: Factor Map (Network Visualization)**
+- Force graph using positioned SVG elements + spring physics via useState + useEffect animation loop
+- Node size = factor volatility; Edge thickness = pairwise correlation magnitude
+- Color coding by factor family
+- Click node = shows factor detail card: description, data source, historical Sharpe, correlation to portfolio
+- Diversification Score badge (0–100): measures orthogonality of selected factor set
+
+---
+
+## DATA & CALCULATIONS
+
+Use realistic simulated data based on known factor return characteristics:
+
+const FACTOR_PROPERTIES = {
+  MKT_RF: { annualReturn: 0.065, annualVol: 0.155, sharpe: 0.42, skew: -0.72 },
+  SMB:    { annualReturn: 0.022, annualVol: 0.105, sharpe: 0.21, skew: -0.15 },
+  HML:    { annualReturn: 0.031, annualVol: 0.115, sharpe: 0.27, skew: -0.21 },
+  RMW:    { annualReturn: 0.038, annualVol: 0.082, sharpe: 0.46, skew: 0.10 },
+  CMA:    { annualReturn: 0.028, annualVol: 0.074, sharpe: 0.38, skew: 0.05 },
+  MOM:    { annualReturn: 0.055, annualVol: 0.155, sharpe: 0.35, skew: -1.82 },
+  QMJ:    { annualReturn: 0.042, annualVol: 0.095, sharpe: 0.44, skew: 0.30 },
+  BAB:    { annualReturn: 0.071, annualVol: 0.112, sharpe: 0.63, skew: -0.95 },
+}
+
+Generate monthly returns using these properties with:
+1. Autoregressive structure (momentum persistence AR(1) = 0.15)
+2. Fat tails using t-distribution with 5 degrees of freedom for MOM/BAB
+3. Factor correlations matching published Fama-French intercorrelations
+4. VIX regime conditioning (factors perform differently across vol regimes)
+5. At least 10 years of history (120 months) from Jan 2015 to present
+
+Cross-validation simulation: Generate two additional "source" return series per factor by adding small noise (±0.3% monthly) to primary series, with occasional larger divergences (1 in 20 months, ±1%) to simulate real-world source discrepancies.
+
+---
+
+## INTERACTIVE CONTROLS
+
+Every view must have a persistent control panel with:
+- Portfolio Selector: Dropdown presets (US Equity Growth, Value Tilt, Quality Factor, Custom)
+- Date Range Picker: Slider from 2015–present with preset buttons (1Y, 3Y, 5Y, MAX)
+- Factor Toggle: Checkboxes to include/exclude individual factors from all calculations
+- Benchmark Selector: S&P 500, MSCI World, 60/40, Custom
+- Confidence Level: 90% / 95% / 99% for all statistical tests
+- Export Button: Downloads current view as JSON using Blob + URL.createObjectURL
+
+---
+
+## DATA QUALITY INDICATORS
+
+Display prominently on every screen:
+- System Status Bar (top right): Green dot = all sources live, Amber = 1 source stale, Red = data conflict detected
+- Factor Confidence Score per factor (0–100): Composite of source agreement, data recency, and sample size adequacy
+- Methodology Badge: Hover tooltip on each factor showing exact definition, universe, and rebalance rules
+- Backtest Overfitting Warning: If user selects >7 factors, show "⚠️ Dimensionality risk: factor count approaches sample size constraint (T/N = {ratio}). Consider regularization."
+
+---
+
+## TECHNICAL IMPLEMENTATION
+
+Key dependencies available in the Claude artifact environment:
+- React hooks: useState, useEffect, useCallback, useMemo, useRef
+- Recharts: LineChart, BarChart, AreaChart, ScatterChart, RadarChart and all sub-components
+- Tailwind CSS core utilities only
+
+State architecture:
+interface AppState {
+  portfolio: PortfolioHolding[]
+  selectedFactors: FactorId[]
+  dateRange: [Date, Date]
+  rollingWindow: number
+  confidenceLevel: 0.90 | 0.95 | 0.99
+  activeView: "dashboard" | "regression" | "crossval" | "backtest" | "factormap"
+  dataSourceStatus: Record<DataSource, "live" | "stale" | "error">
+}
+
+Implement these custom hooks:
+- useFactorData(factors, dateRange) — returns simulated factor return matrix
+- usePortfolioReturns(holdings, dateRange) — returns portfolio return series
+- useRollingRegression(y, X, window) — returns time-series of regression results using sliding window OLS with QR decomposition, outputting coefficients, t-stats, R², residuals, alpha
+- useDataQuality(factors, sources) — returns cross-validation metrics
+
+---
+
+## QUALITY STANDARDS
+
+The finished app must satisfy all of the following:
+1. Load with a realistic default portfolio and immediately show populated charts — no empty states
+2. All charts must be interactive with hover tooltips showing precise values
+3. Tab switching must be instant (<100ms) — use useMemo and useCallback aggressively
+4. All statistical outputs must include confidence intervals
+5. Data quality warnings must be contextual, not generic
+6. Mobile-responsive down to 768px with sidebar collapsing to a drawer
+7. No placeholder text like "Coming soon" — every section must be fully functional
+8. Keyboard navigation: Tab between sections, Escape closes modals
+
+Produce the complete, fully-functional single-file React artifact. Do not truncate or abbreviate the code under any circumstances. Begin implementation immediately.
