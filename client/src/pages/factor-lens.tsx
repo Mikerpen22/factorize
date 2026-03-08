@@ -32,6 +32,18 @@ const VIEWS: { id: ViewId; label: string; icon: any }[] = [
 ];
 
 const ALL_FACTORS = Object.keys(FACTOR_META);
+
+const FACTOR_FAMILIES = (() => {
+  const groups: Record<string, string[]> = {};
+  for (const [key, meta] of Object.entries(FACTOR_META)) {
+    if (!groups[meta.family]) groups[meta.family] = [];
+    groups[meta.family].push(key);
+  }
+  return groups;
+})();
+
+const FAMILY_ORDER = ["Fama-French", "Technology", "Healthcare", "Clean Energy", "Sectors", "Commodities", "Alternatives", "International"];
+
 const DATE_PRESETS = [
   { label: "1Y", months: 12 },
   { label: "3Y", months: 36 },
@@ -43,11 +55,12 @@ const DATE_PRESETS = [
 export default function FactorLensPage() {
   const [activeView, setActiveView] = useState<ViewId>("dashboard");
   const [selectedPortfolio, setSelectedPortfolio] = useState("US Equity Growth");
-  const [selectedFactors, setSelectedFactors] = useState<string[]>(ALL_FACTORS);
+  const [selectedFactors, setSelectedFactors] = useState<string[]>(FACTOR_FAMILIES["Fama-French"] || ALL_FACTORS);
   const [rollingWindow, setRollingWindow] = useState(36);
   const [confidenceLevel, setConfidenceLevel] = useState<number>(0.95);
   const [datePreset, setDatePreset] = useState("MAX");
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({ "Fama-French": true });
 
   const { data: factorData, isLoading: factorsLoading } = useQuery<FactorReturnRow[]>({
     queryKey: ["/api/factors"],
@@ -238,18 +251,63 @@ export default function FactorLensPage() {
 
             <div>
               <label className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Factors</label>
-              <div className="mt-1 space-y-1 max-h-32 overflow-y-auto">
-                {ALL_FACTORS.map(f => (
-                  <label key={f} className="flex items-center gap-1.5 text-[11px] text-foreground cursor-pointer">
-                    <Checkbox
-                      checked={selectedFactors.includes(f)}
-                      onCheckedChange={() => toggleFactor(f)}
-                      className="h-3 w-3"
-                      data-testid={`checkbox-${f}`}
-                    />
-                    <span className="font-mono-nums">{f.replace("_", "-")}</span>
-                  </label>
-                ))}
+              <div className="mt-1 space-y-0.5 max-h-64 overflow-y-auto pr-1" data-testid="factor-groups">
+                {FAMILY_ORDER.filter(fam => FACTOR_FAMILIES[fam]).map(family => {
+                  const factors = FACTOR_FAMILIES[family];
+                  const isExpanded = expandedGroups[family] ?? false;
+                  const selectedInGroup = factors.filter(f => selectedFactors.includes(f)).length;
+                  const allSelected = selectedInGroup === factors.length;
+                  return (
+                    <div key={family} className="mb-1">
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setExpandedGroups(prev => ({ ...prev, [family]: !isExpanded }))}
+                          className="flex items-center gap-1 flex-1 text-[10px] font-semibold text-muted-foreground hover:text-foreground py-0.5"
+                          data-testid={`group-toggle-${family.replace(/[\s/]/g, "-")}`}
+                        >
+                          <ChevronRight className={`w-3 h-3 transition-transform ${isExpanded ? "rotate-90" : ""}`} />
+                          <span>{family}</span>
+                          <Badge variant="secondary" className="text-[8px] h-3.5 px-1 ml-auto font-mono-nums">
+                            {selectedInGroup}/{factors.length}
+                          </Badge>
+                        </button>
+                        <Checkbox
+                          checked={allSelected}
+                          onCheckedChange={() => {
+                            if (allSelected) {
+                              setSelectedFactors(prev => prev.filter(f => !factors.includes(f)));
+                            } else {
+                              setSelectedFactors(prev => [...new Set([...prev, ...factors])]);
+                            }
+                          }}
+                          className="h-3 w-3"
+                          data-testid={`checkbox-group-${family.replace(/[\s/]/g, "-")}`}
+                        />
+                      </div>
+                      {isExpanded && (
+                        <div className="ml-4 space-y-0.5 mt-0.5">
+                          {factors.map(f => (
+                            <label key={f} className="flex items-center gap-1.5 text-[11px] text-foreground cursor-pointer">
+                              <Checkbox
+                                checked={selectedFactors.includes(f)}
+                                onCheckedChange={() => toggleFactor(f)}
+                                className="h-3 w-3"
+                                data-testid={`checkbox-${f}`}
+                              />
+                              <span
+                                className="w-2 h-2 rounded-full flex-shrink-0"
+                                style={{ backgroundColor: FACTOR_META[f]?.color }}
+                              />
+                              <span className="font-mono-nums truncate" title={FACTOR_META[f]?.name}>
+                                {f.replace("_", "-")}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

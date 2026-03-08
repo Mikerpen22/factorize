@@ -1,7 +1,7 @@
 # FactorLens — Institutional Factor Analysis Platform
 
 ## Overview
-A hedge fund-grade factor analysis web application that allows quantitative researchers and portfolio managers to decompose returns by factor exposure using **real data** from Kenneth French Data Library and FRED API.
+A hedge fund-grade factor analysis web application that allows quantitative researchers and portfolio managers to decompose returns by factor exposure using **real data** from Kenneth French Data Library, FRED API, and Yahoo Finance.
 
 ## Architecture
 
@@ -10,8 +10,10 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
 - Real data fetched from:
   - **Kenneth French Data Library** — Fama-French 5 factors (MKT-RF, SMB, HML, RMW, CMA) + Momentum
   - **FRED API** — Macro indicators (VIX, credit spreads, term premium, CPI, Dollar Index, S&P 500, Treasury yields)
+  - **Yahoo Finance** — 25 thematic ETF factors (semiconductors, SaaS, biotech, clean energy, sectors, commodities, etc.)
 - Data cached in PostgreSQL with 12-hour refresh cycle
 - ZIP files from Kenneth French are parsed server-side using `adm-zip`
+- Yahoo Finance data via `yahoo-finance2` npm package (v3)
 
 ### Frontend
 - React + TypeScript with Tailwind CSS dark theme
@@ -20,7 +22,7 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
 - 5 interactive views: Dashboard, Regression, Cross-Validation, Backtester, Factor Map
 
 ### Data Flow
-1. Server fetches data on startup from Kenneth French (ZIP/CSV) and FRED (JSON API)
+1. Server fetches data on startup from Kenneth French (ZIP/CSV), FRED (JSON API), and Yahoo Finance (ETF prices)
 2. Data is cached in PostgreSQL tables: `factor_returns`, `macro_data`, `data_fetch_log`
 3. Frontend fetches from `/api/factors` and `/api/macro` endpoints
 4. All statistical computations (regression, correlations, metrics) happen client-side
@@ -28,19 +30,30 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
 ## Key Files
 - `server/french.ts` — Kenneth French Data Library fetcher/parser
 - `server/fred.ts` — FRED API client
-- `server/routes.ts` — API endpoints
+- `server/yahoo.ts` — Yahoo Finance thematic ETF fetcher (25 ETFs, monthly returns)
+- `server/routes.ts` — API endpoints + ensureDataFresh() auto-refresh
 - `server/storage.ts` — Database storage layer
-- `client/src/lib/factorEngine.ts` — Client-side computation engine (OLS, stats)
-- `client/src/pages/factor-lens.tsx` — Main page with navigation and state
+- `client/src/lib/factorEngine.ts` — Client-side computation engine (OLS, stats) + FACTOR_META for 31 factors
+- `client/src/pages/factor-lens.tsx` — Main page with sidebar (grouped factor selector), navigation, state
 - `client/src/components/factor-dashboard.tsx` — Factor Dashboard view
 - `client/src/components/regression-view.tsx` — Time-Series Regression view
 - `client/src/components/cross-validation-view.tsx` — Cross-Validation view
 - `client/src/components/backtester-view.tsx` — Factor Backtester view
 - `client/src/components/factor-map-view.tsx` — Factor Network Graph view
 
+## Factor Families
+- **Fama-French** (6): MKT-RF, SMB, HML, RMW, CMA, MOM — academic long-short factors
+- **Technology** (5): SMH, IGV, QQQ, ARKK, BOTZ — semis, SaaS, Nasdaq, innovation, robotics/AI
+- **Healthcare** (2): XBI, IBB — biotech equal-weight and large-cap
+- **Clean Energy** (4): TAN, ICLN, URA, LIT — solar, clean energy, uranium, lithium
+- **Sectors** (7): XLF, KRE, XLI, XLY, XLP, ITA, PAVE — financials, banks, industrials, consumer, defense, infrastructure
+- **Commodities** (3): XLE, GDX, SLV — energy, gold miners, silver
+- **Alternatives** (2): VNQ, BITO — REITs, bitcoin strategy
+- **International** (2): EEM, KWEB — emerging markets, China internet
+
 ## Educational Tooltips
 - `client/src/components/info-tooltip.tsx` — InfoTooltip (standalone icon) and InfoLabel (wraps children + icon) components
-- 50+ term glossary covering all financial/statistical terms (Ann. Ret, Sharpe Ratio, R², Alpha, VaR, etc.)
+- 60+ term glossary covering all financial/statistical terms and factor family descriptions
 - Integrated into all 5 views: Dashboard, Regression, Cross-Validation, Backtester, Factor Map
 - Dark theme styling matches Bloomberg Terminal aesthetic
 

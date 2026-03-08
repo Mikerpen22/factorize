@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { fetchFrenchFactors } from "./french";
 import { fetchFredSeries, FRED_SERIES_INFO } from "./fred";
+import { fetchThematicFactors, THEMATIC_ETFS } from "./yahoo";
 
 const CACHE_DURATION_MS = 12 * 60 * 60 * 1000;
 
@@ -62,6 +63,37 @@ async function ensureData() {
       });
     }
   }
+
+  if (await shouldRefetch("Yahoo Finance")) {
+    try {
+      console.log("Fetching thematic ETF data from Yahoo Finance...");
+      const rows = await fetchThematicFactors();
+      if (rows.length > 0) {
+        await storage.clearFactorReturns("Yahoo Finance");
+        await storage.insertFactorReturns(rows);
+        await storage.insertDataFetchLog({
+          source: "Yahoo Finance",
+          status: "success",
+          recordCount: rows.length,
+        });
+        console.log(`Cached ${rows.length} thematic factor returns`);
+      } else {
+        console.warn("Yahoo Finance returned 0 rows — API may be unavailable");
+        await storage.insertDataFetchLog({
+          source: "Yahoo Finance",
+          status: "error",
+          errorMessage: "No data returned from Yahoo Finance",
+        });
+      }
+    } catch (error: any) {
+      console.error("Yahoo Finance fetch error:", error);
+      await storage.insertDataFetchLog({
+        source: "Yahoo Finance",
+        status: "error",
+        errorMessage: error.message,
+      });
+    }
+  }
 }
 
 let refreshInProgress = false;
@@ -70,7 +102,8 @@ async function ensureDataFresh() {
   if (refreshInProgress) return;
   const needsFrench = await shouldRefetch("Kenneth French");
   const needsFred = await shouldRefetch("FRED");
-  if (!needsFrench && !needsFred) return;
+  const needsYahoo = await shouldRefetch("Yahoo Finance");
+  if (!needsFrench && !needsFred && !needsYahoo) return;
   refreshInProgress = true;
   try {
     await ensureData();
@@ -138,10 +171,12 @@ export async function registerRoutes(
   app.post("/api/refresh", async (_req, res) => {
     try {
       await storage.clearFactorReturns("Kenneth French");
+      await storage.clearFactorReturns("Yahoo Finance");
       await storage.clearMacroData("FRED");
       await Promise.all([
         storage.insertDataFetchLog({ source: "Kenneth French", status: "pending" }),
         storage.insertDataFetchLog({ source: "FRED", status: "pending" }),
+        storage.insertDataFetchLog({ source: "Yahoo Finance", status: "pending" }),
       ]);
       ensureData().catch(console.error);
       res.json({ message: "Data refresh initiated" });

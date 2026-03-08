@@ -65,10 +65,17 @@ const GLOSSARY: Record<string, string> = {
   "Pairwise Correlations": "The correlation coefficient between every pair of factors, ranked by strength. Shows which factor pairs overlap most and which are most independent.",
   "Macro Indicators": "Economic data from the Federal Reserve (FRED) that provides context for factor behavior — including volatility (VIX), interest rates, inflation, and market levels.",
   "Observations": "The total number of monthly data points used in the calculation. More observations provide more statistically reliable and stable estimates.",
-  "Cumulative Return": "The total compounded growth of an investment over the entire period, expressed as a percentage. Shows the full trajectory from start to finish.",
   "Rolling t-Statistics": "How statistically significant each factor loading has been over time. Lines crossing the ±1.96 threshold indicate the factor was significant at that point.",
   "Factor Loading Trajectories": "How each factor's regression coefficient has evolved over time using a rolling window. Shifting loadings indicate changing factor exposures.",
   "Factor Return Statistics": "Summary statistics for each Fama-French factor, showing average returns, volatility, confidence intervals, and data coverage.",
+  "Thematic Factors": "Industry and thematic ETF return series sourced from Yahoo Finance. These use real ETF monthly returns as factor proxies — the same approach used by quant Twitter/FinTwit.",
+  "Technology": "Tech-focused thematic factors: semiconductors (SMH), software/SaaS (IGV), Nasdaq 100 (QQQ), disruptive innovation (ARKK), robotics & AI (BOTZ).",
+  "Healthcare": "Biotech and healthcare factor proxies: equal-weighted biotech (XBI) and large-cap biotech (IBB).",
+  "Clean Energy": "Clean energy transition factors: solar (TAN), broad clean energy (ICLN), uranium/nuclear (URA), lithium & batteries (LIT).",
+  "Sectors": "Traditional sector factors: financials (XLF), regional banks (KRE), industrials (XLI), consumer discretionary (XLY), staples (XLP), aerospace & defense (ITA), infrastructure (PAVE).",
+  "Commodities": "Commodity-linked factors: energy (XLE), gold miners (GDX), silver (SLV). Provide inflation hedging and real asset exposure.",
+  "Alternatives": "Alternative asset class proxies: real estate/REITs (VNQ) and bitcoin strategy (BITO).",
+  "International": "International/EM factors: broad emerging markets (EEM) and China internet (KWEB).",
 };
 
 export function InfoTooltip({ term, side = "top", className = "" }: InfoTooltipProps) {
