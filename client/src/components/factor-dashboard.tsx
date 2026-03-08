@@ -9,6 +9,7 @@ import {
 import {
   FACTOR_META, type PortfolioHolding, computeRollingStats, filterNulls,
 } from "@/lib/factorEngine";
+import { InfoTooltip, InfoLabel } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -162,23 +163,23 @@ export function FactorDashboard({ data, macroData, selectedFactors, portfolio }:
               </div>
               <div className="text-[10px] text-muted-foreground mt-1">Last month</div>
               <div className="grid grid-cols-2 gap-x-2 mt-2 text-[10px]">
-                <div>
-                  <span className="text-muted-foreground">Ann. Ret:</span>
-                  <span className="font-mono-nums ml-1" style={{ color: fs.annReturn >= 0 ? "#10B981" : "#EF4444" }}>
+                <div className="flex items-center gap-0.5">
+                  <InfoLabel term="Ann. Ret" side="bottom"><span className="text-muted-foreground">Ann. Ret:</span></InfoLabel>
+                  <span className="font-mono-nums ml-0.5" style={{ color: fs.annReturn >= 0 ? "#10B981" : "#EF4444" }}>
                     {fs.annReturn.toFixed(1)}%
                   </span>
                 </div>
-                <div>
-                  <span className="text-muted-foreground">Vol:</span>
-                  <span className="font-mono-nums ml-1 text-foreground">{fs.annVol.toFixed(1)}%</span>
+                <div className="flex items-center gap-0.5">
+                  <InfoLabel term="Vol" side="bottom"><span className="text-muted-foreground">Vol:</span></InfoLabel>
+                  <span className="font-mono-nums ml-0.5 text-foreground">{fs.annVol.toFixed(1)}%</span>
                 </div>
-                <div>
-                  <span className="text-muted-foreground">Sharpe:</span>
-                  <span className="font-mono-nums ml-1 text-foreground">{fs.sharpe.toFixed(2)}</span>
+                <div className="flex items-center gap-0.5">
+                  <InfoLabel term="Sharpe" side="bottom"><span className="text-muted-foreground">Sharpe:</span></InfoLabel>
+                  <span className="font-mono-nums ml-0.5 text-foreground">{fs.sharpe.toFixed(2)}</span>
                 </div>
-                <div>
-                  <span className="text-muted-foreground">N:</span>
-                  <span className="font-mono-nums ml-1 text-foreground">{fs.observations}</span>
+                <div className="flex items-center gap-0.5">
+                  <InfoLabel term="N" side="bottom"><span className="text-muted-foreground">N:</span></InfoLabel>
+                  <span className="font-mono-nums ml-0.5 text-foreground">{fs.observations}</span>
                 </div>
               </div>
             </CardContent>
@@ -190,7 +191,7 @@ export function FactorDashboard({ data, macroData, selectedFactors, portfolio }:
         <Card className="bg-card" data-testid="chart-waterfall">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-              <span>Factor Return Attribution — {lastDate.slice(0, 7)}</span>
+              <InfoLabel term="Factor Return Attribution" side="bottom"><span>Factor Return Attribution — {lastDate.slice(0, 7)}</span></InfoLabel>
               <Badge variant="secondary" className="text-[10px] font-mono-nums">Latest Month</Badge>
             </CardTitle>
           </CardHeader>
@@ -218,8 +219,8 @@ export function FactorDashboard({ data, macroData, selectedFactors, portfolio }:
         <Card className="bg-card" data-testid="chart-variance">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-              <span>Active Risk Decomposition</span>
-              <Badge variant="secondary" className="text-[10px] font-mono-nums">% of Variance</Badge>
+              <InfoLabel term="Active Risk Decomposition" side="bottom"><span>Active Risk Decomposition</span></InfoLabel>
+              <InfoLabel term="% of Variance" side="bottom"><Badge variant="secondary" className="text-[10px] font-mono-nums">% of Variance</Badge></InfoLabel>
             </CardTitle>
           </CardHeader>
           <CardContent className="px-2 pb-3">
@@ -263,7 +264,7 @@ export function FactorDashboard({ data, macroData, selectedFactors, portfolio }:
       <Card className="bg-card" data-testid="chart-cumulative">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-            <span>Cumulative Factor Returns</span>
+            <InfoLabel term="Cumulative Factor Returns"><span>Cumulative Factor Returns</span></InfoLabel>
             <Badge variant="secondary" className="text-[10px] font-mono-nums">{data.dates.length} months</Badge>
           </CardTitle>
         </CardHeader>
@@ -309,7 +310,8 @@ export function FactorDashboard({ data, macroData, selectedFactors, portfolio }:
       <Card className="bg-card" data-testid="chart-heatmap">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-            <span>Factor Exposure Heatmap (Rolling Z-Score)</span>
+            <InfoLabel term="Factor Exposure Heatmap"><span>Factor Exposure Heatmap</span></InfoLabel>
+            <InfoTooltip term="Rolling Z-Score" side="bottom" />
             <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
               <span>-3</span>
               <div className="flex h-2.5">

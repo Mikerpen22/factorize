@@ -13,6 +13,7 @@ import {
   computePortfolioMetrics, computeCumulativeReturns, computeRollingStats,
   getVIXRegime, filterNulls,
 } from "@/lib/factorEngine";
+import { InfoLabel } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -169,7 +170,7 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
               </Select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[10px] text-muted-foreground font-medium">Tx Cost (bps):</label>
+              <InfoLabel term="Tx Cost (bps)" side="bottom"><label className="text-[10px] text-muted-foreground font-medium">Tx Cost (bps):</label></InfoLabel>
               <Input
                 type="number"
                 value={txCostBps}
@@ -203,7 +204,7 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
           ].map(item => (
             <Card key={item.label} className="bg-card" data-testid={`stat-${item.label.toLowerCase().replace(/[^a-z]/g, "-")}`}>
               <CardContent className="p-3">
-                <div className="text-[10px] text-muted-foreground">{item.label}</div>
+                <InfoLabel term={item.label} side="bottom"><span className="text-[10px] text-muted-foreground">{item.label}</span></InfoLabel>
                 <div className={`text-base font-mono-nums font-semibold ${
                   item.neutral ? "text-foreground" :
                   item.negative ? "text-red-400" :
@@ -221,7 +222,7 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
         <Card className="bg-card" data-testid="chart-backtest-cumulative">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-              <span>Cumulative Return — {selectedFactor.replace("_", "-")}</span>
+              <InfoLabel term="Cumulative Return"><span>Cumulative Return — {selectedFactor.replace("_", "-")}</span></InfoLabel>
               <Badge variant="secondary" className="text-[10px] font-mono-nums">Long/Short</Badge>
             </CardTitle>
           </CardHeader>
@@ -246,7 +247,7 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
         <Card className="bg-card" data-testid="chart-drawdown">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-              <span>Drawdown Profile</span>
+              <InfoLabel term="Drawdown Profile"><span>Drawdown Profile</span></InfoLabel>
               {metrics && (
                 <Badge variant="destructive" className="text-[10px] font-mono-nums">
                   Max: {(metrics.maxDrawdown * 100).toFixed(1)}%
@@ -275,7 +276,7 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="bg-card" data-testid="chart-rolling-sharpe">
           <CardHeader className="pb-2 pt-3 px-4">
-            <CardTitle className="text-sm font-medium">Rolling 12M Sharpe Ratio</CardTitle>
+            <CardTitle className="text-sm font-medium"><InfoLabel term="Rolling 12M Sharpe Ratio"><span>Rolling 12M Sharpe Ratio</span></InfoLabel></CardTitle>
           </CardHeader>
           <CardContent className="px-2 pb-3">
             <ResponsiveContainer width="100%" height={250}>
@@ -297,7 +298,7 @@ export function BacktesterView({ data, macroData, selectedFactors }: Props) {
 
         <Card className="bg-card" data-testid="table-regime">
           <CardHeader className="pb-2 pt-3 px-4">
-            <CardTitle className="text-sm font-medium">VIX Regime Analysis — {selectedFactor.replace("_", "-")}</CardTitle>
+            <CardTitle className="text-sm font-medium"><InfoLabel term="VIX Regime Analysis"><span>VIX Regime Analysis — {selectedFactor.replace("_", "-")}</span></InfoLabel></CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-3">
             <table className="w-full text-[11px]">

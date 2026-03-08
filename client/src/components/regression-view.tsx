@@ -9,6 +9,7 @@ import {
   FACTOR_META, type PortfolioHolding,
   olsRegression, computeRollingRegression, filterNulls,
 } from "@/lib/factorEngine";
+import { InfoLabel } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -96,7 +97,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">
         <Card className="bg-card" data-testid="stat-r2">
           <CardContent className="p-3">
-            <div className="text-[10px] text-muted-foreground">R-Squared</div>
+            <InfoLabel term="R-Squared" side="bottom"><span className="text-[10px] text-muted-foreground">R-Squared</span></InfoLabel>
             <div className="text-lg font-mono-nums font-semibold text-foreground">
               {(fullRegression.rSquared * 100).toFixed(1)}%
             </div>
@@ -104,7 +105,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
         </Card>
         <Card className="bg-card" data-testid="stat-adj-r2">
           <CardContent className="p-3">
-            <div className="text-[10px] text-muted-foreground">Adj. R-Squared</div>
+            <InfoLabel term="Adj. R-Squared" side="bottom"><span className="text-[10px] text-muted-foreground">Adj. R²</span></InfoLabel>
             <div className="text-lg font-mono-nums font-semibold text-foreground">
               {(fullRegression.adjRSquared * 100).toFixed(1)}%
             </div>
@@ -112,7 +113,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
         </Card>
         <Card className="bg-card" data-testid="stat-alpha">
           <CardContent className="p-3">
-            <div className="text-[10px] text-muted-foreground">Alpha (ann.)</div>
+            <InfoLabel term="Alpha (ann.)" side="bottom"><span className="text-[10px] text-muted-foreground">Alpha (ann.)</span></InfoLabel>
             <div className={`text-lg font-mono-nums font-semibold ${fullRegression.alpha >= 0 ? "text-emerald-400" : "text-red-400"}`}>
               {(fullRegression.alpha * 100).toFixed(2)}%
             </div>
@@ -120,7 +121,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
         </Card>
         <Card className="bg-card" data-testid="stat-alpha-t">
           <CardContent className="p-3">
-            <div className="text-[10px] text-muted-foreground">Alpha t-stat</div>
+            <InfoLabel term="Alpha t-stat" side="bottom"><span className="text-[10px] text-muted-foreground">Alpha t-stat</span></InfoLabel>
             <div className={`text-lg font-mono-nums font-semibold ${Math.abs(fullRegression.alphaTStat) > 2 ? "text-emerald-400" : "text-muted-foreground"}`}>
               {fullRegression.alphaTStat.toFixed(2)}
             </div>
@@ -128,7 +129,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
         </Card>
         <Card className="bg-card" data-testid="stat-alpha-p">
           <CardContent className="p-3">
-            <div className="text-[10px] text-muted-foreground">Alpha p-value</div>
+            <InfoLabel term="Alpha p-value" side="bottom"><span className="text-[10px] text-muted-foreground">Alpha p-value</span></InfoLabel>
             <div className={`text-lg font-mono-nums font-semibold ${fullRegression.pValues[0] < 0.05 ? "text-emerald-400" : "text-muted-foreground"}`}>
               {fullRegression.pValues[0].toFixed(4)}
             </div>
@@ -136,7 +137,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
         </Card>
         <Card className="bg-card" data-testid="stat-ir">
           <CardContent className="p-3">
-            <div className="text-[10px] text-muted-foreground">Info Ratio</div>
+            <InfoLabel term="Info Ratio" side="bottom"><span className="text-[10px] text-muted-foreground">Info Ratio</span></InfoLabel>
             <div className="text-lg font-mono-nums font-semibold text-foreground">
               {infoRatio.toFixed(3)}
             </div>
@@ -147,7 +148,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
       <Card className="bg-card" data-testid="table-coefficients">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-            <span>Factor Loadings — Full Sample OLS</span>
+            <InfoLabel term="Factor Loadings"><span>Factor Loadings — Full Sample OLS</span></InfoLabel>
             <Badge variant="secondary" className="text-[10px] font-mono-nums">{data.dates.length} obs</Badge>
           </CardTitle>
         </CardHeader>
@@ -156,11 +157,11 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left py-2 text-muted-foreground font-medium">Factor</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">Coefficient</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">Std Error</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">t-Stat</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">p-Value</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">Sig.</th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Coefficient" side="bottom"><span>Coefficient</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Std Error" side="bottom"><span>Std Error</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="t-Stat" side="bottom"><span>t-Stat</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="p-Value" side="bottom"><span>p-Value</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Sig." side="bottom"><span>Sig.</span></InfoLabel></th>
               </tr>
             </thead>
             <tbody>
@@ -209,7 +210,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
         <Card className="bg-card" data-testid="chart-r2-evolution">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-              <span>Rolling R-Squared ({rollingWindow}M)</span>
+              <InfoLabel term="Rolling R-Squared"><span>Rolling R² ({rollingWindow}M)</span></InfoLabel>
               <Badge variant="secondary" className="text-[10px]">Model Fit</Badge>
             </CardTitle>
           </CardHeader>
@@ -233,7 +234,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
         <Card className="bg-card" data-testid="chart-loading-trajectories">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-              <span>Factor Loading Trajectories ({rollingWindow}M)</span>
+              <InfoLabel term="Factor Loading Trajectories"><span>Factor Loading Trajectories ({rollingWindow}M)</span></InfoLabel>
               <Badge variant="secondary" className="text-[10px]">Coefficients</Badge>
             </CardTitle>
           </CardHeader>
@@ -269,7 +270,7 @@ export function RegressionView({ data, selectedFactors, rollingWindow, confidenc
       <Card className="bg-card" data-testid="chart-tstat-evolution">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-            <span>Rolling t-Statistics ({rollingWindow}M)</span>
+            <InfoLabel term="Rolling t-Statistics"><span>Rolling t-Statistics ({rollingWindow}M)</span></InfoLabel>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                 <div className="w-6 h-px bg-amber-400" />

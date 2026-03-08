@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FACTOR_META, computeCorrelationMatrix, computeRollingStats, filterNulls } from "@/lib/factorEngine";
+import { InfoLabel } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -243,7 +244,7 @@ export function FactorMapView({ data, selectedFactors }: Props) {
         <Card className="bg-card" data-testid="chart-factor-map">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-              <span>Factor Network Graph</span>
+              <InfoLabel term="Factor Network Graph"><span>Factor Network Graph</span></InfoLabel>
               <div className="flex items-center gap-2">
                 <Badge variant="secondary" className="text-[10px] font-mono-nums">
                   Diversification: {diversificationScore}/100
@@ -345,7 +346,7 @@ export function FactorMapView({ data, selectedFactors }: Props) {
       <div className="space-y-4">
         <Card className="bg-card" data-testid="panel-diversification">
           <CardHeader className="pb-2 pt-3 px-4">
-            <CardTitle className="text-sm font-medium">Diversification Score</CardTitle>
+            <CardTitle className="text-sm font-medium"><InfoLabel term="Diversification Score"><span>Diversification Score</span></InfoLabel></CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-3">
             <div className="flex items-center gap-4">
@@ -371,7 +372,7 @@ export function FactorMapView({ data, selectedFactors }: Props) {
                 </div>
               </div>
               <div className="flex-1 text-[10px] text-muted-foreground space-y-1">
-                <div>Measures orthogonality of selected factor set.</div>
+                <div>Measures <InfoLabel term="Orthogonality" side="right"><span className="underline decoration-dotted cursor-help">orthogonality</span></InfoLabel> of selected factor set.</div>
                 <div>0 = perfectly correlated, 100 = fully independent.</div>
                 <div className="font-mono-nums text-foreground mt-2">
                   {factorsWithData.length} factors selected
@@ -439,7 +440,7 @@ export function FactorMapView({ data, selectedFactors }: Props) {
 
         <Card className="bg-card" data-testid="table-edge-list">
           <CardHeader className="pb-2 pt-3 px-4">
-            <CardTitle className="text-sm font-medium">Pairwise Correlations</CardTitle>
+            <CardTitle className="text-sm font-medium"><InfoLabel term="Pairwise Correlations"><span>Pairwise Correlations</span></InfoLabel></CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-3 max-h-64 overflow-y-auto">
             <div className="space-y-1">

@@ -38,6 +38,12 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
 - `client/src/components/backtester-view.tsx` — Factor Backtester view
 - `client/src/components/factor-map-view.tsx` — Factor Network Graph view
 
+## Educational Tooltips
+- `client/src/components/info-tooltip.tsx` — InfoTooltip (standalone icon) and InfoLabel (wraps children + icon) components
+- 50+ term glossary covering all financial/statistical terms (Ann. Ret, Sharpe Ratio, R², Alpha, VaR, etc.)
+- Integrated into all 5 views: Dashboard, Regression, Cross-Validation, Backtester, Factor Map
+- Dark theme styling matches Bloomberg Terminal aesthetic
+
 ## Environment Variables
 - `FRED_API_KEY` — FRED API key for macro data
 - `DATABASE_URL` — PostgreSQL connection string (auto-configured)

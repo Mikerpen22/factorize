@@ -8,6 +8,7 @@ import {
   Tooltip as RechartsTooltip, Cell,
 } from "recharts";
 import { FACTOR_META, MACRO_META, computeCorrelationMatrix, filterNulls } from "@/lib/factorEngine";
+import { InfoLabel } from "@/components/info-tooltip";
 
 interface Props {
   data: { dates: string[]; matrix: Record<string, (number | null)[]> };
@@ -124,7 +125,7 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="bg-card lg:col-span-2" data-testid="panel-data-freshness">
           <CardHeader className="pb-2 pt-3 px-4">
-            <CardTitle className="text-sm font-medium">Data Source Status</CardTitle>
+            <CardTitle className="text-sm font-medium"><InfoLabel term="Data Source Status"><span>Data Source Status</span></InfoLabel></CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-3">
             <div className="space-y-2">
@@ -163,7 +164,7 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
 
         <Card className="bg-card" data-testid="chart-confidence">
           <CardHeader className="pb-2 pt-3 px-4">
-            <CardTitle className="text-sm font-medium">Factor Confidence Scores</CardTitle>
+            <CardTitle className="text-sm font-medium"><InfoLabel term="Confidence Score"><span>Factor Confidence Scores</span></InfoLabel></CardTitle>
           </CardHeader>
           <CardContent className="px-2 pb-3">
             <ResponsiveContainer width="100%" height={220}>
@@ -199,11 +200,11 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left py-2 text-muted-foreground font-medium">Factor</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">Mean (%/mo)</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">Std (%/mo)</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">95% CI Lower</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">95% CI Upper</th>
-                <th className="text-right py-2 text-muted-foreground font-medium">N</th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Mean (%/mo)" side="bottom"><span>Mean (%/mo)</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="Std (%/mo)" side="bottom"><span>Std (%/mo)</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="95% CI Lower" side="bottom"><span>95% CI Lower</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="95% CI Upper" side="bottom"><span>95% CI Upper</span></InfoLabel></th>
+                <th className="text-right py-2 text-muted-foreground font-medium"><InfoLabel term="N" side="bottom"><span>N</span></InfoLabel></th>
                 <th className="text-right py-2 text-muted-foreground font-medium">Start</th>
                 <th className="text-right py-2 text-muted-foreground font-medium">End</th>
                 <th className="text-right py-2 text-muted-foreground font-medium">Confidence</th>
@@ -245,7 +246,7 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
       <Card className="bg-card" data-testid="matrix-correlation">
         <CardHeader className="pb-2 pt-3 px-4">
           <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-            <span>Factor Correlation Matrix</span>
+            <InfoLabel term="Factor Correlation Matrix"><span>Factor Correlation Matrix</span></InfoLabel>
             <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
               <div className="w-3 h-2.5 rounded-sm bg-red-500" />
               <span>High</span>
@@ -313,7 +314,7 @@ export function CrossValidationView({ data, macroData, dataStatus, selectedFacto
         <Card className="bg-card" data-testid="table-macro">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm font-medium flex items-center justify-between gap-2">
-              <span>Macro Indicators — FRED</span>
+              <InfoLabel term="Macro Indicators"><span>Macro Indicators — FRED</span></InfoLabel>
               <Badge variant="secondary" className="text-[10px]">Federal Reserve Economic Data</Badge>
             </CardTitle>
           </CardHeader>
