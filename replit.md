@@ -21,11 +21,14 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
 - Client-side computation engine for OLS regression, rolling statistics, correlation matrices
 - 5 interactive views: Dashboard, Regression, Cross-Validation, Backtester, Factor Map
 
-### Data Flow
+### Data Flow & Freshness
 1. Server fetches data on startup from Kenneth French (ZIP/CSV), FRED (JSON API), and Yahoo Finance (ETF prices)
 2. Data is cached in PostgreSQL tables: `factor_returns`, `macro_data`, `data_fetch_log`
-3. Frontend fetches from `/api/factors` and `/api/macro` endpoints
-4. All statistical computations (regression, correlations, metrics) happen client-side
+3. Cache duration: 4 hours — data auto-refreshes when stale
+4. Cold start (empty DB): API blocks until data is fully loaded, so first visitor always gets real data
+5. Warm cache: Background refresh triggered on API requests if cache is stale, serving existing data immediately
+6. Frontend refetches on window focus + every 60s, with stale indicator at 6 hours
+7. All statistical computations (regression, correlations, metrics) happen client-side
 
 ## Key Files
 - `server/french.ts` — Kenneth French Data Library fetcher/parser

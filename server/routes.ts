@@ -5,7 +5,7 @@ import { fetchFrenchFactors } from "./french";
 import { fetchFredSeries, FRED_SERIES_INFO } from "./fred";
 import { fetchThematicFactors, THEMATIC_ETFS } from "./yahoo";
 
-const CACHE_DURATION_MS = 12 * 60 * 60 * 1000;
+const CACHE_DURATION_MS = 4 * 60 * 60 * 1000;
 
 async function shouldRefetch(source: string): Promise<boolean> {
   const log = await storage.getLatestFetchLog(source);
@@ -96,20 +96,26 @@ async function ensureData() {
   }
 }
 
-let refreshInProgress = false;
+let refreshInProgress: Promise<void> | null = null;
 
 async function ensureDataFresh() {
-  if (refreshInProgress) return;
+  if (refreshInProgress) return refreshInProgress;
   const needsFrench = await shouldRefetch("Kenneth French");
   const needsFred = await shouldRefetch("FRED");
   const needsYahoo = await shouldRefetch("Yahoo Finance");
   if (!needsFrench && !needsFred && !needsYahoo) return;
-  refreshInProgress = true;
-  try {
-    await ensureData();
-  } finally {
-    refreshInProgress = false;
-  }
+  if (refreshInProgress) return refreshInProgress;
+  refreshInProgress = ensureData().finally(() => {
+    refreshInProgress = null;
+  });
+  return refreshInProgress;
+}
+
+async function hasAllData(): Promise<boolean> {
+  const french = await storage.getLatestFetchLog("Kenneth French");
+  const fred = await storage.getLatestFetchLog("FRED");
+  const yahoo = await storage.getLatestFetchLog("Yahoo Finance");
+  return french?.status === "success" && fred?.status === "success" && yahoo?.status === "success";
 }
 
 export async function registerRoutes(
@@ -120,7 +126,12 @@ export async function registerRoutes(
 
   app.get("/api/factors", async (req, res) => {
     try {
-      ensureDataFresh().catch(console.error);
+      const dataExists = await hasAllData();
+      if (!dataExists) {
+        await ensureDataFresh();
+      } else {
+        ensureDataFresh().catch(console.error);
+      }
       const { factor, startDate, endDate } = req.query;
       const data = await storage.getFactorReturns(
         factor as string | undefined,
@@ -135,7 +146,12 @@ export async function registerRoutes(
 
   app.get("/api/macro", async (req, res) => {
     try {
-      ensureDataFresh().catch(console.error);
+      const dataExists = await hasAllData();
+      if (!dataExists) {
+        await ensureDataFresh();
+      } else {
+        ensureDataFresh().catch(console.error);
+      }
       const { series, startDate, endDate } = req.query;
       const data = await storage.getMacroData(
         series as string | undefined,

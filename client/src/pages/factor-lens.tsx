@@ -65,16 +65,22 @@ export default function FactorLensPage() {
   const { data: factorData, isLoading: factorsLoading } = useQuery<FactorReturnRow[]>({
     queryKey: ["/api/factors"],
     refetchInterval: 60000,
+    refetchOnWindowFocus: true,
+    staleTime: 2 * 60 * 1000,
   });
 
   const { data: macroData, isLoading: macroLoading } = useQuery<MacroDataRow[]>({
     queryKey: ["/api/macro"],
     refetchInterval: 60000,
+    refetchOnWindowFocus: true,
+    staleTime: 2 * 60 * 1000,
   });
 
   const { data: dataStatus } = useQuery<Record<string, any>>({
     queryKey: ["/api/data-status"],
     refetchInterval: 30000,
+    refetchOnWindowFocus: true,
+    staleTime: 30 * 1000,
   });
 
   const refreshMutation = useMutation({
@@ -116,7 +122,7 @@ export default function FactorLensPage() {
     if (sources.some((s: any) => s.status === "error")) return "error";
     if (sources.some((s: any) => {
       const age = Date.now() - new Date(s.lastFetched).getTime();
-      return age > 48 * 60 * 60 * 1000;
+      return age > 4.5 * 60 * 60 * 1000;
     })) return "stale";
     return "live";
   }, [dataStatus]);
