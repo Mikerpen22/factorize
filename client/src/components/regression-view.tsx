@@ -1,6 +1,7 @@
 import { useMemo, memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer,
   Tooltip as RechartsTooltip, Area, AreaChart, Legend,
@@ -187,7 +188,15 @@ export const RegressionView = memo(function RegressionView({ data, selectedFacto
               {independentFactors.map((f, i) => (
                 <tr key={f} className="border-b border-border/50">
                   <td className="py-1.5 font-mono-nums" style={{ color: FACTOR_META[f]?.color }}>
-                    {f.replace("_", "-")}
+                    <Tooltip delayDuration={200}>
+                      <TooltipTrigger asChild>
+                        <span className="cursor-help border-b border-dotted border-current/30">{f.replace("_", "-")}</span>
+                      </TooltipTrigger>
+                      <TooltipContent side="right" className="max-w-xs text-xs leading-relaxed bg-[hsl(220,18%,10%)] border-[hsl(220,14%,20%)] text-[hsl(210,20%,85%)] p-3">
+                        <div className="font-medium text-blue-400 mb-1">{FACTOR_META[f]?.name || f}</div>
+                        <div>{FACTOR_META[f]?.description || "No description available."}</div>
+                      </TooltipContent>
+                    </Tooltip>
                   </td>
                   <td className="py-1.5 text-right font-mono-nums">{fullRegression.coefficients[i + 1]?.toFixed(4)}</td>
                   <td className="py-1.5 text-right font-mono-nums">{fullRegression.standardErrors[i + 1]?.toFixed(4)}</td>

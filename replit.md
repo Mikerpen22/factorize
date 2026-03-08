@@ -59,7 +59,9 @@ A hedge fund-grade factor analysis web application that allows quantitative rese
 
 ## Educational Tooltips
 - `client/src/components/info-tooltip.tsx` — InfoTooltip (standalone icon) and InfoLabel (wraps children + icon) components
-- 85+ term glossary covering all financial/statistical terms and factor family descriptions
+- 110+ term glossary covering all financial/statistical terms, factor family descriptions, and all 31 individual factor descriptions
+- Rich factor tooltips on hover: sidebar factor list, dashboard summary cards, regression coefficient table, cross-validation stats table
+- Backtester factor selector dropdown shows color dots and full factor names
 - Integrated into all 5 views: Dashboard, Regression, Cross-Validation, Backtester, Factor Map
 - Dark theme styling matches Bloomberg Terminal aesthetic
 

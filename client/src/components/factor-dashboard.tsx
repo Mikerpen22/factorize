@@ -157,10 +157,21 @@ export const FactorDashboard = memo(function FactorDashboard({ data, macroData, 
         {factorSummary.map(fs => (
           <Card key={fs.factor} className="bg-card" data-testid={`card-factor-${fs.factor}`}>
             <CardContent className="p-3">
-              <div className="flex items-center gap-1.5 mb-2">
-                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: fs.color }} />
-                <span className="text-[10px] font-medium text-muted-foreground">{fs.name}</span>
-              </div>
+              <Tooltip delayDuration={200}>
+                <TooltipTrigger asChild>
+                  <div className="flex items-center gap-1.5 mb-2 cursor-help">
+                    <div className="w-2 h-2 rounded-full" style={{ backgroundColor: fs.color }} />
+                    <span className="text-[10px] font-medium text-muted-foreground">{fs.name}</span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="bottom"
+                  className="max-w-xs text-xs leading-relaxed bg-[hsl(220,18%,10%)] border-[hsl(220,14%,20%)] text-[hsl(210,20%,85%)] p-3"
+                >
+                  <div className="font-medium text-blue-400 mb-1">{fs.name}</div>
+                  <div>{FACTOR_META[fs.factor]?.description || "No description available."}</div>
+                </TooltipContent>
+              </Tooltip>
               <div className="font-mono-nums text-lg font-semibold" style={{ color: fs.lastMonth >= 0 ? "#10B981" : "#EF4444" }}>
                 {fs.lastMonth >= 0 ? "+" : ""}{fs.lastMonth.toFixed(2)}%
               </div>

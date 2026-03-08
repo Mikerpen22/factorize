@@ -155,7 +155,13 @@ export const BacktesterView = memo(function BacktesterView({ data, macroData, se
                 </SelectTrigger>
                 <SelectContent>
                   {selectedFactors.map(f => (
-                    <SelectItem key={f} value={f}>{f.replace("_", "-")}</SelectItem>
+                    <SelectItem key={f} value={f}>
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: FACTOR_META[f]?.color }} />
+                        <span>{f.replace("_", "-")}</span>
+                        <span className="text-muted-foreground ml-1">— {FACTOR_META[f]?.name}</span>
+                      </span>
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>

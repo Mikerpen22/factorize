@@ -293,21 +293,33 @@ export default function FactorLensPage() {
                       {isExpanded && (
                         <div className="ml-4 space-y-0.5 mt-0.5">
                           {factors.map(f => (
-                            <label key={f} className="flex items-center gap-1.5 text-[11px] text-foreground cursor-pointer">
-                              <Checkbox
-                                checked={selectedFactors.includes(f)}
-                                onCheckedChange={() => toggleFactor(f)}
-                                className="h-3 w-3"
-                                data-testid={`checkbox-${f}`}
-                              />
-                              <span
-                                className="w-2 h-2 rounded-full flex-shrink-0"
-                                style={{ backgroundColor: FACTOR_META[f]?.color }}
-                              />
-                              <span className="font-mono-nums truncate" title={FACTOR_META[f]?.name}>
-                                {f.replace("_", "-")}
-                              </span>
-                            </label>
+                            <Tooltip key={f} delayDuration={300}>
+                              <TooltipTrigger asChild>
+                                <label className="flex items-center gap-1.5 text-[11px] text-foreground cursor-pointer">
+                                  <Checkbox
+                                    checked={selectedFactors.includes(f)}
+                                    onCheckedChange={() => toggleFactor(f)}
+                                    className="h-3 w-3"
+                                    data-testid={`checkbox-${f}`}
+                                  />
+                                  <span
+                                    className="w-2 h-2 rounded-full flex-shrink-0"
+                                    style={{ backgroundColor: FACTOR_META[f]?.color }}
+                                  />
+                                  <span className="font-mono-nums truncate">
+                                    {f.replace("_", "-")}
+                                  </span>
+                                </label>
+                              </TooltipTrigger>
+                              <TooltipContent
+                                side="right"
+                                className="max-w-xs text-xs leading-relaxed bg-[hsl(220,18%,10%)] border-[hsl(220,14%,20%)] text-[hsl(210,20%,85%)] p-3"
+                                data-testid={`tooltip-factor-${f}`}
+                              >
+                                <div className="font-medium text-blue-400 mb-1">{FACTOR_META[f]?.name || f}</div>
+                                <div>{FACTOR_META[f]?.description || "No description available."}</div>
+                              </TooltipContent>
+                            </Tooltip>
                           ))}
                         </div>
                       )}

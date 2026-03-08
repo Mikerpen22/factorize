@@ -217,10 +217,18 @@ export const CrossValidationView = memo(function CrossValidationView({ data, mac
               {factorStats.map(fs => (
                 <tr key={fs.factor} className="border-b border-border/50">
                   <td className="py-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: fs.color }} />
-                      <span className="font-mono-nums" style={{ color: fs.color }}>{fs.factor.replace("_", "-")}</span>
-                    </div>
+                    <Tooltip delayDuration={200}>
+                      <TooltipTrigger asChild>
+                        <div className="flex items-center gap-1.5 cursor-help">
+                          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: fs.color }} />
+                          <span className="font-mono-nums border-b border-dotted border-current/30" style={{ color: fs.color }}>{fs.factor.replace("_", "-")}</span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="right" className="max-w-xs text-xs leading-relaxed bg-[hsl(220,18%,10%)] border-[hsl(220,14%,20%)] text-[hsl(210,20%,85%)] p-3">
+                        <div className="font-medium text-blue-400 mb-1">{FACTOR_META[fs.factor]?.name || fs.factor}</div>
+                        <div>{FACTOR_META[fs.factor]?.description || "No description available."}</div>
+                      </TooltipContent>
+                    </Tooltip>
                   </td>
                   <td className={`py-1.5 text-right font-mono-nums ${fs.mean >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                     {fs.mean.toFixed(3)}
